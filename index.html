@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Prototipo educativo de un asistente de chat con IA y uso responsable.">
+    <title>Brújula — asistente de aprendizaje</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              ink: "#17243a",
+              paper: "#f6f7fb",
+              brand: "#5146e5",
+              mint: "#dff7ed"
+            },
+            fontFamily: {
+              sans: ["Inter", "ui-sans-serif", "system-ui", "sans-serif"]
+            }
+          }
+        }
+      };
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+      body { font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif; }
+      .dark-theme { color-scheme: dark; background: #111827; color: #e5e7eb; }
+      .dark-theme .surface { background: #1f2937; border-color: #374151; color: #e5e7eb; }
+      .dark-theme .muted { color: #9ca3af; }
+      .dark-theme .field { background: #111827; border-color: #4b5563; color: #f9fafb; }
+      .dark-theme .bubble-user { background: #3730a3; color: #eef2ff; }
+      .dark-theme .bubble-assistant { background: #273449; color: #e5e7eb; }
+      .dark-theme .page-bg { background: #111827; }
+    </style>
+  </head>
+  <body class="page-bg min-h-screen bg-paper text-ink">
+    <div class="mx-auto flex min-h-screen max-w-7xl flex-col px-4 py-5 sm:px-6 lg:px-8">
+      <header class="mb-5 flex flex-wrap items-center justify-between gap-4">
+        <a class="flex items-center gap-3" href="#" aria-label="Brújula, inicio">
+          <span class="grid h-11 w-11 place-items-center rounded-2xl bg-brand text-xl font-bold text-white" aria-hidden="true">B</span>
+          <span>
+            <span class="block text-lg font-bold tracking-tight">Brújula</span>
+            <span class="muted block text-xs text-slate-500">Tu espacio para aprender</span>
+          </span>
+        </a>
+        <button id="transparency-open" type="button" class="surface rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold shadow-sm hover:border-brand focus:outline-none focus:ring-2 focus:ring-brand" aria-haspopup="dialog">
+          Cómo funciona
+        </button>
+      </header>
+
+      <div class="mb-5 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-amber-950" role="status">
+        <span class="mt-0.5 text-lg" aria-hidden="true">✦</span>
+        <p class="text-sm leading-6">
+          <strong>Aviso: este prototipo no está conectado a una IA.</strong>
+          Las respuestas son mensajes de demostración, no información verificada. Comprueba los datos importantes con fuentes confiables.
+        </p>
+      </div>
+
+      <main class="grid flex-1 gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
+        <section class="surface flex min-h-[620px] flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm" aria-labelledby="chat-title">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4 sm:px-7">
+            <div>
+              <h1 id="chat-title" class="text-lg font-bold">Asistente de aprendizaje</h1>
+              <p class="muted mt-1 text-sm text-slate-500">Una conversación de práctica, a tu ritmo.</p>
+            </div>
+            <span class="inline-flex items-center gap-2 rounded-full bg-mint px-3 py-1.5 text-xs font-semibold text-emerald-900">
+              <span class="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true"></span>
+              Demo local
+            </span>
+          </div>
+
+          <div id="chat-history" class="flex-1 space-y-5 overflow-y-auto p-5 sm:p-7" aria-live="polite" aria-relevant="additions text">
+            <article class="flex items-start gap-3">
+              <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-indigo-100 font-bold text-brand" aria-hidden="true">B</span>
+              <div class="bubble-assistant max-w-2xl rounded-2xl rounded-tl-md bg-slate-100 px-4 py-3 text-sm leading-6 text-slate-700">
+                <p>¡Hola! Soy la demo de Brújula. Puedo mostrarte cómo se vería una conversación, pero todavía no uso un modelo de IA ni consulto internet.</p>
+                <p class="mt-2 text-xs font-semibold text-slate-500">Demostración · sin fuente</p>
+              </div>
+            </article>
+          </div>
+
+          <form id="chat-form" class="border-t border-slate-100 p-4 sm:p-6">
+            <label for="message-input" class="mb-2 block text-sm font-semibold">Escribe un mensaje</label>
+            <div class="flex items-end gap-2">
+              <textarea id="message-input" name="message" rows="2" maxlength="1000" required placeholder="Por ejemplo: ayúdame a organizar mis ideas…" class="field min-h-[54px] flex-1 resize-y rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none placeholder:text-slate-400 focus:border-brand focus:ring-2 focus:ring-brand/20" aria-describedby="input-help"></textarea>
+              <button type="submit" class="rounded-2xl bg-brand px-5 py-3 text-sm font-bold text-white transition hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-brand focus:ring-offset-2">
+                Enviar
+              </button>
+            </div>
+            <p id="input-help" class="muted mt-2 text-xs text-slate-500">Máximo 1000 caracteres. No incluyas información personal o confidencial.</p>
+          </form>
+        </section>
+
+        <aside class="space-y-5">
+          <section class="surface rounded-3xl border border-slate-200 bg-white p-5 shadow-sm" aria-labelledby="preferences-title">
+            <h2 id="preferences-title" class="font-bold">Personaliza la demo</h2>
+            <p class="muted mt-1 text-sm text-slate-500">Ajusta cómo se presenta la conversación.</p>
+            <div class="mt-5 space-y-4">
+              <div>
+                <label for="tone-select" class="mb-1.5 block text-sm font-semibold">Tono de respuesta</label>
+                <select id="tone-select" class="field w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20">
+                  <option value="cercano">Cercano</option>
+                  <option value="formal">Formal</option>
+                  <option value="breve">Breve</option>
+                </select>
+              </div>
+              <div>
+                <label for="theme-select" class="mb-1.5 block text-sm font-semibold">Tema visual</label>
+                <select id="theme-select" class="field w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20">
+                  <option value="claro">Claro</option>
+                  <option value="oscuro">Oscuro</option>
+                </select>
+              </div>
+            </div>
+          </section>
+
+          <section class="surface rounded-3xl border border-slate-200 bg-white p-5 shadow-sm" aria-labelledby="profile-title">
+            <h2 id="profile-title" class="font-bold">Sesión de prueba</h2>
+            <p class="muted mt-1 text-sm leading-5 text-slate-500">Solo identifica esta demo en este navegador; no es una cuenta segura.</p>
+            <form id="user-form" class="mt-4">
+              <label for="user-name" class="mb-1.5 block text-sm font-semibold">Nombre para mostrar</label>
+              <div class="flex gap-2">
+                <input id="user-name" name="userName" maxlength="40" autocomplete="nickname" placeholder="Tu nombre" class="field min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20">
+                <button type="submit" class="rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold hover:border-brand focus:outline-none focus:ring-2 focus:ring-brand">Guardar</button>
+              </div>
+              <p id="session-label" class="muted mt-3 text-xs text-slate-500" aria-live="polite"></p>
+            </form>
+          </section>
+
+          <div class="rounded-2xl bg-indigo-50 p-4 text-sm leading-6 text-indigo-950">
+            <p class="font-bold">Una respuesta no es una fuente</p>
+            <p class="mt-1">Si algo parece un dato, verifica quién lo publicó y cuándo. Esta demo no puede confirmar hechos.</p>
+          </div>
+        </aside>
+      </main>
+
+      <footer class="muted py-5 text-center text-xs text-slate-500">
+        Proyecto educativo · Uso responsable de la inteligencia artificial
+      </footer>
+    </div>
+
+    <dialog id="transparency-dialog" class="w-[min(92vw,560px)] rounded-3xl p-0 shadow-2xl backdrop:bg-slate-950/50">
+      <div class="surface rounded-3xl bg-white p-6 sm:p-8">
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-brand">Transparencia</p>
+            <h2 class="mt-2 text-xl font-bold">Qué hace esta demo</h2>
+          </div>
+          <button id="transparency-close" type="button" class="rounded-lg px-3 py-1 text-2xl leading-none text-slate-500 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-brand" aria-label="Cerrar panel">×</button>
+        </div>
+        <ul class="mt-5 space-y-3 text-sm leading-6 text-slate-600">
+          <li><strong class="text-ink">No es una IA conectada:</strong> las respuestas son textos fijos creados para probar la interfaz.</li>
+          <li><strong class="text-ink">Sin fuentes, sin hechos:</strong> cada respuesta de la demo se marca como borrador sin fuente. No la uses como información verificada.</li>
+          <li><strong class="text-ink">Sesión de prueba:</strong> el nombre se guarda únicamente en la sesión actual del navegador; no hay autenticación ni separación segura de usuarios.</li>
+          <li><strong class="text-ink">Privacidad:</strong> evita compartir contraseñas, datos personales o información confidencial.</li>
+        </ul>
+        <button id="transparency-done" type="button" class="mt-6 w-full rounded-xl bg-brand px-4 py-3 text-sm font-bold text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-brand focus:ring-offset-2">Entendido</button>
+      </div>
+    </dialog>
+
+    <script src="app.js"></script>
+  </body>
+</html>
